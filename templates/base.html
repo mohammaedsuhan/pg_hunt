@@ -1,0 +1,102 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PG Hunt — Find Your Ideal Paying Guest{% endblock %}</title>
+    <link href="https://getbootstrap.com/docs/4.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Playfair+Display:700,900" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link href="{% static 'css/blog.css' %}" rel="stylesheet">
+</head>
+<body>
+    <header class="blog-header py-3 mb-3 shadow-sm">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-md-3 mb-2 mb-md-0">
+            <a class="blog-header-logo text-dark" href="{% url 'home' %}">
+              <i class="fa fa-home text-warning"></i> PG Hunt
+            </a>
+          </div>
+          <div class="col-md-4 mb-2 mb-md-0">
+            <form action="{% url 'search' %}" method="GET">
+              <div class="input-group input-group-sm">
+                <input class="form-control" type="text" name="keyword" value="{{ keyword|default:'' }}" placeholder="Search PG, area, amenity..." aria-label="Search PG" />
+                <div class="input-group-append">
+                  <button type="submit" class="btn btn-warning font-weight-bold" id="button-search">Search</button>
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="col-md-5 d-flex justify-content-md-end align-items-center flex-wrap">
+            {% if not user.is_authenticated %}
+              <a class="btn btn-sm btn-outline-dark mr-2 mb-1" href="{% url 'add_post' %}">
+                <i class="fa fa-plus"></i> Add PG
+              </a>
+              <a class="btn btn-sm btn-warning font-weight-bold mr-2 mb-1" href="{% url 'customer_login' %}">
+                <i class="fa fa-user"></i> Customer Login
+              </a>
+              <a class="btn btn-sm btn-dark mr-2 mb-1" href="{% url 'pg_login' %}">
+                <i class="fa fa-building"></i> PG Owner Login
+              </a>
+              <a class="btn btn-sm btn-outline-secondary mb-1" href="{% url 'register' %}">Sign Up</a>
+            {% else %}
+              <span class="mr-3 text-muted small">
+                Hi, <strong>{{ user.first_name|default:user.username }}</strong>
+                {% if user.is_superuser %}
+                  <span class="badge badge-danger">Admin</span>
+                {% elif is_pg_owner_or_admin %}
+                  <span class="badge badge-dark">PG Owner</span>
+                {% else %}
+                  <span class="badge badge-info">Customer</span>
+                {% endif %}
+              </span>
+              {% if is_pg_owner_or_admin %}
+                <a class="btn btn-sm btn-dark mr-2" href="{% url 'dashboard' %}">
+                  <i class="fa fa-tachometer"></i> Dashboard
+                </a>
+              {% else %}
+                <a class="btn btn-sm btn-warning mr-2" href="{% url 'my_visits' %}">
+                  <i class="fa fa-calendar-check-o"></i> My Visits
+                </a>
+              {% endif %}
+              <a class="btn btn-sm btn-outline-secondary" href="{% url 'logout' %}">Logout</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="nav-scroller py-1 mb-3 border-bottom">
+        <nav class="nav d-flex justify-content-start flex-wrap">
+          <a class="p-2 text-dark font-weight-bold" href="{% url 'home' %}">All PGs</a>
+          {% for cat in categories %}
+          <a class="p-2 text-muted" href="{% url 'posts_by_category' cat.id %}">
+            <i class="fa fa-map-marker text-warning"></i> {{ cat.category_name }}
+          </a>
+          {% endfor %}
+        </nav>
+      </div>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      {% block content %}
+      {% endblock %}
+    </div>
+
+    <footer class="blog-footer">
+      <div class="container">
+        <p><strong>PG Hunt</strong> &mdash; Simple &amp; Reliable Paying Guest Finder</p>
+      </div>
+    </footer>
+</body>
+</html>

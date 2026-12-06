@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="row">
+    {% include 'dashboard/sidebar.html' %}
+
+    <div class="col-md-9">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h3 class="mb-0">PG Management Dashboard</h3>
+                <span class="text-muted small">Logged in as <strong>{{ user.username }}</strong></span>
+            </div>
+            <a href="{% url 'add_post' %}" class="btn btn-warning btn-sm font-weight-bold">
+                <i class="fa fa-plus"></i> Add New PG
+            </a>
+        </div>
+
+        <div class="row">
+            <div class="col-md-3 mb-3">
+                <div class="card border shadow-sm">
+                    <div class="card-header text-center text-uppercase small font-weight-bold bg-light">Locations</div>
+                    <div class="card-body text-center">
+                        <h3 class="mb-0">{{ category_count }}</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <div class="card border shadow-sm">
+                    <div class="card-header text-center text-uppercase small font-weight-bold bg-light">PG Listings</div>
+                    <div class="card-body text-center">
+                        <h3 class="mb-0">{{ blogs_count }}</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <div class="card border shadow-sm">
+                    <div class="card-header text-center text-uppercase small font-weight-bold bg-light">Total Inquiries</div>
+                    <div class="card-body text-center">
+                        <h3 class="mb-0">{{ inquiries_count }}</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <div class="card border shadow-sm border-warning">
+                    <div class="card-header text-center text-uppercase small font-weight-bold bg-warning text-dark">Pending Visits</div>
+                    <div class="card-body text-center">
+                        <h3 class="mb-0">{{ pending_inquiries_count }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

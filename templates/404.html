@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="text-center py-5">
+  <h1 class="display-4">404</h1>
+  <p class="lead">The PG listing or location you requested could not be found.</p>
+  <a href="{% url 'home' %}" class="btn btn-warning font-weight-bold">Back to PG Hunt Home</a>
+</div>
+{% endblock %}

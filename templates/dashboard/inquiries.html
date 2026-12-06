@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="row">
+    {% include 'dashboard/sidebar.html' %}
+
+    <div class="col-md-9">
+        <h2 class="mb-3">Tenant Visit Inquiries</h2>
+
+        <div class="table-responsive bg-white rounded border shadow-sm">
+            <table class="table table-hover mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th>#</th>
+                        <th>PG Name</th>
+                        <th>Visitor</th>
+                        <th>Contact</th>
+                        <th>Visit Date</th>
+                        <th>Sharing</th>
+                        <th>Message</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in inquiries %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td><a href="{% url 'pg_detail' item.pg.slug %}" class="text-dark font-weight-bold">{{ item.pg.title }}</a></td>
+                        <td>{{ item.name }}</td>
+                        <td class="small">
+                            <div><i class="fa fa-phone"></i> {{ item.phone }}</div>
+                            <div class="text-muted">{{ item.email }}</div>
+                        </td>
+                        <td>{{ item.visit_date }}</td>
+                        <td>{{ item.preferred_sharing }}</td>
+                        <td class="small">{{ item.message|default:"-"|truncatewords:12 }}</td>
+                        <td>
+                            <form action="{% url 'update_inquiry_status' item.id %}" method="POST" class="form-inline">
+                                {% csrf_token %}
+                                <select name="status" class="form-control form-control-sm mr-1">
+                                    {% for val, label in status_choices %}
+                                    <option value="{{ val }}" {% if item.status == val %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-warning">Save</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">No visit inquiries received yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

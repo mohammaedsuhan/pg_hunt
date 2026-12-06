@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% load crispy_forms_tags %}
+
+<div class="row justify-content-center my-4">
+  <div class="col-md-6">
+    <div class="card shadow-sm border">
+      <div class="card-header {% if role == 'pg_owner' %}bg-dark text-white{% else %}bg-warning text-dark{% endif %} d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">
+          {% if role == 'pg_owner' %}
+            <i class="fa fa-building text-warning"></i> PG Owner Sign Up
+          {% else %}
+            <i class="fa fa-user"></i> Customer Sign Up
+          {% endif %}
+        </h4>
+        {% if role == 'pg_owner' %}
+          <a href="{% url 'register' %}{% if next_url %}?next={{ next_url|urlencode }}{% endif %}" class="btn btn-sm btn-warning text-dark">Customer Sign Up</a>
+        {% else %}
+          <a href="{% url 'pg_register' %}{% if next_url %}?next={{ next_url|urlencode }}{% endif %}" class="btn btn-sm btn-dark">PG Owner Sign Up</a>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        <a href="{% url 'google_oauth_start' %}?role={{ role }}{% if next_url %}&next={{ next_url|urlencode }}{% endif %}" class="btn btn-outline-danger btn-block font-weight-bold mb-3">
+          <i class="fa fa-google"></i> Sign Up with Google ({{ account_type }})
+        </a>
+
+        <div class="text-center text-muted small mb-3">&mdash; or sign up with email &mdash;</div>
+
+        <form action="" method="POST">
+          {% csrf_token %}
+          {% if next_url %}
+          <input type="hidden" name="next" value="{{ next_url }}">
+          {% endif %}
+          {{ form|crispy }}
+          <button type="submit" class="btn {% if role == 'pg_owner' %}btn-dark{% else %}btn-warning{% endif %} btn-block font-weight-bold">
+            Create {{ account_type }} Account
+          </button>
+        </form>
+        <hr>
+        <div class="text-center small">
+          Already have an account?
+          {% if role == 'pg_owner' %}
+            <a href="{% url 'pg_login' %}{% if next_url %}?next={{ next_url|urlencode }}{% endif %}" class="font-weight-bold">PG Owner Sign In</a>
+          {% else %}
+            <a href="{% url 'customer_login' %}{% if next_url %}?next={{ next_url|urlencode }}{% endif %}" class="font-weight-bold">Customer Sign In</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

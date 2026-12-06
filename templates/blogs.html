@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-3 px-0">
+    <div class="row">
+        <div class="col-lg-8">
+            <article class="bg-white p-4 rounded border shadow-sm mb-4">
+                <header class="mb-3">
+                    <div class="mb-2">
+                        <a class="badge badge-warning text-dark mr-1" href="{% url 'posts_by_category' single_blog.category.id %}">
+                            <i class="fa fa-map-marker"></i> {{ single_blog.category }}
+                        </a>
+                        <span class="badge badge-info mr-1">{{ single_blog.gender }}</span>
+                        <span class="badge badge-secondary mr-1">{{ single_blog.get_sharing_type_display }}</span>
+                        {% if average_rating %}
+                        <span class="badge badge-light border rating-stars">
+                            <i class="fa fa-star"></i> {{ average_rating }} / 5 ({{ comment_count }} reviews)
+                        </span>
+                        {% endif %}
+                    </div>
+                    <h1 class="font-weight-bold mb-1">{{ single_blog.title }}</h1>
+                    <div class="text-muted small">
+                        Listed by <strong>{{ single_blog.author.first_name|default:single_blog.author.username }}</strong>
+                        &middot; Updated {{ single_blog.updated_at|timesince }} ago
+                    </div>
+                </header>
+
+                {% if single_blog.featured_image %}
+                <figure class="mb-4">
+                    <img class="img-fluid rounded w-100" style="max-height: 400px; object-fit: cover;" src="{{ single_blog.featured_image.url }}" alt="{{ single_blog.title }}" />
+                </figure>
+                {% endif %}
+
+                <!-- Key PG Pricing & Facts -->
+                <div class="row bg-light p-3 rounded border mb-4 text-center">
+                    <div class="col-6 col-md-3 mb-2 mb-md-0">
+                        <small class="text-muted d-block">Monthly Rent</small>
+                        <strong class="h5 text-dark">&#8377;{{ single_blog.rent }}</strong>
+                    </div>
+                    <div class="col-6 col-md-3 mb-2 mb-md-0">
+                        <small class="text-muted d-block">Security Deposit</small>
+                        <strong class="h5 text-dark">&#8377;{{ single_blog.deposit }}</strong>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <small class="text-muted d-block">Available Beds</small>
+                        <strong class="h5 text-success">{{ single_blog.available_beds }}</strong>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <small class="text-muted d-block">Allowed For</small>
+                        <strong class="h5 text-dark">{{ single_blog.gender }}</strong>
+                    </div>
+                </div>
+
+                <!-- Address & Contact -->
+                <div class="mb-4">
+                    <h5>Location &amp; Owner Contact</h5>
+                    <p class="mb-1"><i class="fa fa-map-marker text-warning"></i> <strong>Address:</strong> {{ single_blog.address|default:single_blog.category.category_name }}</p>
+                    {% if single_blog.contact_phone %}
+                    <p class="mb-1"><i class="fa fa-phone text-warning"></i> <strong>Phone:</strong> {{ single_blog.contact_phone }}</p>
+                    {% endif %}
+                    {% if single_blog.contact_email %}
+                    <p class="mb-0"><i class="fa fa-envelope text-warning"></i> <strong>Email:</strong> {{ single_blog.contact_email }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Amenities -->
+                {% if amenities %}
+                <div class="mb-4">
+                    <h5>Amenities</h5>
+                    <div>
+                        {% for item in amenities %}
+                        <span class="amenity-pill"><i class="fa fa-check-circle text-success"></i> {{ item }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Description -->
+                <section class="mb-4">
+                    <h5>About this PG &amp; House Rules</h5>
+                    <p class="lead">{{ single_blog.short_description }}</p>
+                    <p style="white-space: pre-line;">{{ single_blog.blog_body }}</p>
+                </section>
+            </article>
+
+            <!-- Tenant Ratings & Reviews -->
+            <div class="bg-white p-4 rounded border shadow-sm mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="mb-0">Tenant Ratings &amp; Reviews ({{ comment_count }})</h4>
+                    {% if average_rating %}
+                    <span class="h5 mb-0 rating-stars"><i class="fa fa-star"></i> {{ average_rating }} / 5</span>
+                    {% endif %}
+                </div>
+
+                {% if comments %}
+                    {% for comment in comments %}
+                        <div class="card mb-2 border">
+                            <div class="card-body py-2 px-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <strong>{{ comment.user.first_name|default:comment.user.username }}</strong>
+                                    <span class="rating-stars font-weight-bold">
+                                        {{ comment.rating }} <i class="fa fa-star"></i>
+                                    </span>
+                                </div>
+                                <p class="card-text my-1">{{ comment.comment }}</p>
+                                <small class="text-muted">{{ comment.created_at|timesince }} ago</small>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No reviews yet. Be the first to rate this PG!</p>
+                {% endif %}
+
+                <hr>
+                {% if user.is_authenticated %}
+                <h5 class="mb-3">Write a Review</h5>
+                <form action="" method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="review">
+                    <div class="form-group">
+                        <label class="font-weight-bold small">Star Rating</label>
+                        {{ review_form.rating }}
+                    </div>
+                    <div class="form-group">
+                        <label class="font-weight-bold small">Your Review</label>
+                        {{ review_form.comment }}
+                    </div>
+                    <button type="submit" class="btn btn-dark">Submit Review</button>
+                </form>
+                {% else %}
+                <p class="mb-0">Please <a href="{% url 'customer_login' %}?next={{ request.path }}">Customer Login</a> to write a rating &amp; review.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right Sidebar: Book a Visit / Inquiry Form -->
+        <div class="col-lg-4">
+            <div class="card mb-4 border shadow-sm">
+                <div class="card-header bg-warning text-dark font-weight-bold">
+                    <i class="fa fa-calendar"></i> Book a PG Visit / Inquiry
+                </div>
+                <div class="card-body">
+                    <form action="" method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="inquiry">
+                        <div class="form-group">
+                            <label class="small font-weight-bold">Your Name</label>
+                            {{ inquiry_form.name }}
+                        </div>
+                        <div class="form-group">
+                            <label class="small font-weight-bold">Phone Number</label>
+                            {{ inquiry_form.phone }}
+                        </div>
+                        <div class="form-group">
+                            <label class="small font-weight-bold">Email</label>
+                            {{ inquiry_form.email }}
+                        </div>
+                        <div class="form-group">
+                            <label class="small font-weight-bold">Preferred Sharing</label>
+                            {{ inquiry_form.preferred_sharing }}
+                        </div>
+                        <div class="form-group">
+                            <label class="small font-weight-bold">Preferred Visit Date</label>
+                            {{ inquiry_form.visit_date }}
+                        </div>
+                        <div class="form-group">
+                            <label class="small font-weight-bold">Message (Optional)</label>
+                            {{ inquiry_form.message }}
+                        </div>
+                        <button type="submit" class="btn btn-warning btn-block font-weight-bold">Send Visit Request</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mb-4 p-3 border shadow-sm">
+                <h5 class="font-italic">Explore Locations</h5>
+                <ul class="list-unstyled mb-0">
+                    {% for cat in categories %}
+                    <li class="mb-1"><a href="{% url 'posts_by_category' cat.id %}"><i class="fa fa-map-marker text-warning"></i> {{ cat.category_name }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

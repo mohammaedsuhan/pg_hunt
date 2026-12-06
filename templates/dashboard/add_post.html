@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% load crispy_forms_tags %}
+
+<div class="row">
+    {% include 'dashboard/sidebar.html' %}
+
+    <div class="col-md-9">
+        <div class="bg-white p-4 rounded border shadow-sm mb-4">
+            <h2 class="mb-3">Add New PG Listing</h2>
+            <form action="{% url 'add_post' %}" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                {{ form|crispy }}
+                <button type="submit" class="btn btn-warning font-weight-bold">Publish / Save PG</button>
+                <a href="{% url 'posts' %}" class="btn btn-outline-secondary ml-2">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

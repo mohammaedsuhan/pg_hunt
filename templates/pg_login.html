@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% load crispy_forms_tags %}
+
+<div class="row justify-content-center my-4">
+  <div class="col-md-6">
+    <div class="card shadow-sm border">
+      <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <h4 class="mb-0"><i class="fa fa-building text-warning"></i> PG Owner / Admin Sign In</h4>
+        <a href="{% url 'customer_login' %}" class="btn btn-sm btn-warning text-dark">Customer Login</a>
+      </div>
+      <div class="card-body">
+        <p class="text-muted small">Sign in or sign up as a PG Owner to add PG listings, update rent &amp; beds, and manage visit inquiries.</p>
+
+        <a href="{% url 'google_oauth_start' %}?role=pg_owner{% if next_url %}&next={{ next_url|urlencode }}{% endif %}" class="btn btn-outline-danger btn-block font-weight-bold mb-3">
+          <i class="fa fa-google"></i> Continue with Google (PG Owner)
+        </a>
+
+        <div class="text-center text-muted small mb-3">&mdash; or sign in with username / email &mdash;</div>
+
+        <form action="{% url 'pg_login' %}{% if next_url %}?next={{ next_url|urlencode }}{% endif %}" method="POST">
+          {% csrf_token %}
+          {% if next_url %}
+          <input type="hidden" name="next" value="{{ next_url }}">
+          {% endif %}
+          {{ form|crispy }}
+          <button type="submit" class="btn btn-dark btn-block font-weight-bold">Sign In to PG Dashboard</button>
+        </form>
+        <hr>
+        <div class="text-center small">
+          Want to list your PG?
+          <a href="{% url 'pg_register' %}{% if next_url %}?next={{ next_url|urlencode }}{% endif %}" class="font-weight-bold">Sign Up as PG Owner</a>
+          &middot;
+          Looking for a PG? <a href="{% url 'customer_login' %}">Customer Login</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
